@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marine Protection — Forum Insights Dashboard</title>
+<style>
+  :root{
+    --navy:#0b2a45; --navy2:#10395d; --teal:#0fa3a3; --teal-dk:#0c7d7d;
+    --sand:#f4efe6; --ink:#14202b; --muted:#5d6e7c; --line:#dfe6ec;
+    --good:#1f9d6b; --mix:#d99023; --warn:#cf4f43; --card:#ffffff;
+    --shadow:0 4px 18px rgba(11,42,69,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:linear-gradient(180deg,#eef3f6 0%,#f6f8fa 100%);}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px;}
+  header.top{background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 55%,var(--teal-dk) 130%);
+       color:#fff;padding:34px 20px 30px;border-bottom:4px solid var(--teal);}
+  header.top .wrap{padding-bottom:0}
+  h1{margin:0 0 6px;font-size:26px;letter-spacing:.2px}
+  .sub{opacity:.85;font-size:14.5px;max-width:760px;line-height:1.5}
+  .src{margin-top:14px;font-size:12.5px;opacity:.8}
+  .src b{color:#bfe9e9}
+  h2{font-size:18px;margin:38px 0 4px;color:var(--navy)}
+  .h2note{font-size:13px;color:var(--muted);margin:0 0 16px}
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-26px}
+  .kpi{background:var(--card);border-radius:12px;padding:16px 16px 14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .kpi .n{font-size:24px;font-weight:700;color:var(--teal-dk)}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+  /* layout */
+  .grid2{display:grid;grid-template-columns:1.35fr .9fr;gap:24px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;box-shadow:var(--shadow)}
+  /* keyword bars */
+  .kwhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--muted);
+        padding:5px 11px;border-radius:20px;cursor:pointer;transition:.15s}
+  .filters button:hover{border-color:var(--teal)}
+  .filters button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .bar{margin:11px 0}
+  .bar .row{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+  .bar .kw{font-weight:600}
+  .bar .cat{font-size:10.5px;color:#fff;padding:1px 7px;border-radius:10px;margin-left:8px;vertical-align:middle}
+  .bar .track{height:11px;background:#eef2f5;border-radius:8px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--teal),var(--teal-dk));transition:width .5s}
+  .cat-product{background:#0c7d7d}.cat-problem{background:#cf4f43}.cat-intent{background:#7a4fcf}
+  .cat-brand{background:#b5791f}.cat-benefit{background:#1f9d6b}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+  .legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  /* phrase chips */
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{background:var(--sand);border:1px solid #e7ddc9;color:#6a5320;padding:7px 12px;border-radius:8px;font-size:13.5px;font-weight:600}
+  .chip small{display:block;font-weight:400;color:#9a8a66;font-size:11px}
+  /* lists */
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.45}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean .t{font-weight:600;color:var(--navy)}
+  ul.clean .d{color:var(--muted);font-size:13px}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:#f7f9fb}
+  .pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .p-good{background:#e3f5ec;color:var(--good)}.p-mix{background:#fbf0db;color:var(--mix)}
+  .p-warn{background:#fbe5e3;color:var(--warn)}.p-new{background:#e7f0fb;color:#2e6fc4}
+  /* angles */
+  .angles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .angle{background:linear-gradient(180deg,#fff,#f8fbfb);border:1px solid var(--line);border-left:4px solid var(--teal);
+         border-radius:10px;padding:14px 16px}
+  .angle b{color:var(--navy)}.angle p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+  footer.note{margin-top:34px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);
+        border-radius:10px;padding:14px 16px;line-height:1.55}
+  footer.note b{color:var(--navy)}
+  .livebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0c7d7d;color:#fff;
+        border-radius:10px;padding:10px 14px;font-size:13px;margin:-26px 0 18px;box-shadow:var(--shadow)}
+  .livebar.sample{background:#7a5c1f}
+  .livebar .dot{width:9px;height:9px;border-radius:50%;background:#9dffe0;box-shadow:0 0 0 3px rgba(157,255,224,.25)}
+  .livebar b{font-weight:700}
+  .livebar .x{opacity:.85}
+  @media(max-width:880px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.angles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>⚓ Marine Protection — Forum Insights</h1>
+    <div class="sub">What boat owners actually ask and want when it comes to protecting their boat's finish — mined from real discussion threads to surface the language worth using in marketing.</div>
+    <div class="src">Source: <b>iboats Boating Forums</b> &nbsp;·&nbsp; recent threads (window shown in the status bar below) across PPF, ceramic coating, wax, gelcoat &amp; oxidation topics</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div id="liveStatus"></div>
+
+  <!-- KPI strip -->
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="kpiTopKw">Ceramic&nbsp;coating</div><div class="l" id="kpiTopLbl">Most-discussed protection category (far ahead of PPF in marine)</div></div>
+    <div class="kpi"><div class="n">“Worth&nbsp;it?”</div><div class="l">The #1 buyer-intent phrase — owners openly debate value vs. cost</div></div>
+    <div class="kpi"><div class="n">Oxidation&nbsp;/&nbsp;UV</div><div class="l">The top fear &amp; pain point driving every protection decision</div></div>
+    <div class="kpi"><div class="n">$600 → $2,000+</div><div class="l">Price gap (wax job vs. pro ceramic) — the core value objection</div></div>
+  </div>
+
+  <!-- KEYWORDS -->
+  <h2>🔑 Most-Used Keywords (marketing-ready)</h2>
+  <p class="h2note">Ranked by how prominently each term recurs across the sampled threads. Scores are a <b>relative prominence index (0–100)</b>, not exact counts — directional, for prioritising ad/SEO copy. Click a category to filter.</p>
+  <div class="card">
+    <div class="kwhead">
+      <div class="filters" id="filters">
+        <button class="active" data-cat="all">All</button>
+        <button data-cat="product">Product</button>
+        <button data-cat="problem">Problem / Surface</button>
+        <button data-cat="intent">Buyer intent</button>
+        <button data-cat="benefit">Benefit</button>
+        <button data-cat="brand">Brand</button>
+      </div>
+    </div>
+    <div id="bars" style="margin-top:14px"></div>
+    <div class="legend">
+      <span><i style="background:#0c7d7d"></i>Product</span>
+      <span><i style="background:#cf4f43"></i>Problem / Surface</span>
+      <span><i style="background:#7a4fcf"></i>Buyer intent</span>
+      <span><i style="background:#1f9d6b"></i>Benefit</span>
+      <span><i style="background:#b5791f"></i>Brand</span>
+    </div>
+  </div>
+
+  <!-- VERBATIM PHRASES -->
+  <h2>💬 Verbatim Buyer-Intent Phrases</h2>
+  <p class="h2note">Real thread-title language — high-converting hooks for ad headlines, blog titles, and SEO landing pages.</p>
+  <div class="card">
+    <div class="chips" id="phrases"></div>
+  </div>
+
+  <!-- TWO COLUMN: pain points + triggers -->
+  <div class="grid2" style="margin-top:24px">
+    <div>
+      <div class="card">
+        <h2 style="margin-top:0">😣 Top Pain Points</h2>
+        <ul class="clean" id="pains"></ul>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2 style="margin-top:0">🎯 Buying Triggers</h2>
+        <ul class="clean" id="triggers"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRAND SENTIMENT -->
+  <h2>🏷️ Brand &amp; Product Sentiment</h2>
+  <p class="h2note">How named products are spoken about in-thread — useful for competitive positioning and "vs." content.</p>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Product / Brand</th><th>Type</th><th>Sentiment</th><th>What people say</th></tr></thead>
+      <tbody id="brands"></tbody>
+    </table>
+  </div>
+
+  <!-- MARKETING ANGLES -->
+  <h2>📣 Suggested Marketing Angles</h2>
+  <p class="h2note">Derived directly from the keywords, fears, and triggers above.</p>
+  <div class="angles" id="angles"></div>
+
+  <footer class="note">
+    <b>How to read this:</b> Keyword scores are a relative prominence index (top keyword = 100), derived from real mention counts across <b>iboats</b> threads active within the recent window shown in the status bar — they tell you what to prioritise, not precise search volume. Source is <b>iboats Boating Forums only</b>; The Hull Truth is excluded (its Cloudflare bot-challenge can't be scraped without a bypass, which we don't build). Pain points, buying triggers and marketing angles are analyst-authored interpretation of the discussions; the keyword chart and buyer-intent phrases are generated live by the scraper. Re-run <b>run_update.bat</b> any time to refresh.
+  </footer>
+
+</div>
+
+<!-- Live data written by scrape_forums.py. If absent, the hand-typed fallback below is used. -->
+<script src="data.js"></script>
+<script>
+const KEYWORDS=[
+  {kw:"ceramic coating",score:100,cat:"product"},
+  {kw:"gelcoat / gel coat",score:92,cat:"problem"},
+  {kw:"oxidation / oxidized",score:85,cat:"problem"},
+  {kw:"wax / boat wax",score:80,cat:"product"},
+  {kw:"worth it",score:74,cat:"intent"},
+  {kw:"protect / protection",score:70,cat:"benefit"},
+  {kw:"UV protection",score:58,cat:"benefit"},
+  {kw:"hull / topside",score:56,cat:"problem"},
+  {kw:"restore shine / shine",score:54,cat:"benefit"},
+  {kw:"water spots / beading / hydrophobic",score:52,cat:"benefit"},
+  {kw:"how long does it last / durability",score:48,cat:"intent"},
+  {kw:"salt / saltwater",score:45,cat:"problem"},
+  {kw:"DIY vs professional",score:44,cat:"intent"},
+  {kw:"polish / compound / cut",score:42,cat:"product"},
+  {kw:"Collinite (476 / 870)",score:38,cat:"brand"},
+  {kw:"fiberglass",score:36,cat:"problem"},
+  {kw:"graphene coating",score:34,cat:"product"},
+  {kw:"easy to clean / hose off",score:32,cat:"benefit"},
+  {kw:"hybrid ceramic spray",score:31,cat:"product"},
+  {kw:"Meguiar's Flagship",score:30,cat:"brand"},
+  {kw:"new boat",score:28,cat:"intent"},
+  {kw:"fading / chalky",score:27,cat:"problem"},
+  {kw:"trailered / wet slip / covered",score:26,cat:"problem"},
+  {kw:"PPF / clear bra / paint protection film",score:23,cat:"product"},
+  {kw:"detailer cost / price",score:22,cat:"intent"},
+  {kw:"Glidecoat",score:16,cat:"brand"},
+  {kw:"Opti-Coat",score:14,cat:"brand"},
+  {kw:"Gyeon / Gtechniq",score:12,cat:"brand"}
+];
+const PHRASES=[
+  {p:"“Is it worth it?”",s:"value question"},
+  {p:"“Wonder product or waste of money?”",s:"skeptic hook"},
+  {p:"“Ceramic vs. wax”",s:"comparison"},
+  {p:"“The real deal???”",s:"trust question"},
+  {p:"“How long does it last?”",s:"durability"},
+  {p:"“Best boat wax”",s:"product search"},
+  {p:"“How to clean an oxidized gelcoat”",s:"problem search"},
+  {p:"“Restoring shine in gelcoat”",s:"outcome search"},
+  {p:"“Gelcoat, with or without wax”",s:"how-to"},
+  {p:"“Worth trying ceramic on an older hull?”",s:"segment-specific"}
+];
+const PAINS=[
+  {t:"UV oxidation &amp; fading",d:"Gelcoat goes chalky/dull under sun — the universal enemy that starts every thread."},
+  {t:"Heavy prep required first",d:"\"None of the easy-on stuff works on degraded gelcoat\" — oxidation must be removed before any coating."},
+  {t:"Cost of professional ceramic",d:"~$2,000+ for a pro ceramic vs ~$600 for a wax detail; sticker shock is the main objection."},
+  {t:"Longevity disappointment",d:"\"Many who spent thousands on a detailer's ceramic say they'll never do it again.\""},
+  {t:"Salt, bird droppings &amp; bug stains",d:"Owners hate scrubbing — they want grime to rinse off easily."},
+  {t:"Wet-slip boats lose protection fast",d:"\"Very hard to get more than 8 months\" out of products on an uncovered slipped boat."}
+];
+const TRIGGERS=[
+  {t:"Brand-new boat",d:"\"If your boat is brand new, a reasonably priced ceramic is probably worth it\" — point-of-purchase intent."},
+  {t:"Tired of monthly waxing",d:"Coatings sold as \"no need to wax or polish for years.\""},
+  {t:"Easy cleaning",d:"\"Salt, bird droppings and bugs come off with just a hose\" — the dream outcome."},
+  {t:"Trailered + covered owners",d:"Best ROI segment — coatings can last 2+ years with boosters."},
+  {t:"Keep it looking new / resale",d:"Protecting the finish to preserve appearance and value."}
+];
+const BRANDS=[
+  {b:"Collinite (476 / 870 / Fleetwax)",t:"Wax / sealant",s:"good",sl:"Positive",say:"Cult favourite — \"longest lasting,\" \"60%+ of captains use it.\""},
+  {b:"Meguiar's Flagship Marine Wax",t:"Wax",s:"good",sl:"Positive",say:"Trusted, \"simple wipe on / wipe off,\" reliable shine."},
+  {b:"Pro ceramic (generic / detailer)",t:"Ceramic",s:"mix",sl:"Polarizing",say:"\"Great investment\" from a quality installer — but many regret the cost."},
+  {b:"Graphene coatings",t:"Coating",s:"new",sl:"Emerging",say:"Seen as good anti-oxidation, outlasts wax; growing curiosity."},
+  {b:"DIY hybrid ceramic spray",t:"Spray coating",s:"good",sl:"Value pick",say:"\"Fraction of the price and still lasts 12 months.\""},
+  {b:"Glidecoat / Opti-Coat / Gyeon",t:"Marine ceramic",s:"new",sl:"Niche-known",say:"Named brands for serious gelcoat coating; smaller mindshare."},
+  {b:"PPF / clear bra",t:"Film",s:"mix",sl:"Skeptical (marine)",say:"Used only on high-wear spots; \"edge lip\" visibility noted."}
+];
+const ANGLES=[
+  {h:"Lead with the oxidation fear",p:"\"Stop UV oxidation before it dulls your gelcoat.\" It's the emotional trigger behind every protection search."},
+  {h:"Answer \"is it worth it?\" head-on",p:"Owners actively debate value. Win them with a clear cost-vs-longevity comparison instead of dodging price."},
+  {h:"Sell the hose-off outcome",p:"\"Salt, birds and bugs rinse off with just a hose.\" Lead with the lifestyle benefit, not the chemistry."},
+  {h:"Position against monthly waxing",p:"\"Quit waxing every month.\" Frame the coating as time saved, not just protection added."},
+  {h:"Target new-boat owners",p:"Highest intent is at purchase. \"Just bought a boat? Protect it from day one.\""},
+  {h:"Build trust with prep honesty",p:"\"We restore the gelcoat before we protect it.\" Speaks to the #1 expert caveat in every thread."}
+];
+
+// Prefer live data from data.js (window.MARINE_DATA); fall back to hand-typed values.
+const LIVE = (window.MARINE_DATA)||null;
+const KW = (LIVE && LIVE.keywords && LIVE.keywords.length)? LIVE.keywords : KEYWORDS;
+const PH = (LIVE && LIVE.phrases && LIVE.phrases.length)? LIVE.phrases : PHRASES;
+
+(function renderStatus(){
+  const el=document.getElementById('liveStatus');
+  if(LIVE && LIVE.meta){
+    const m=LIVE.meta;
+    el.className='livebar';
+    el.innerHTML=`<span class="dot"></span><b>Live data</b> · updated <b>${m.generated}</b>
+      · <b>${m.threadsScraped}</b> iboats threads
+      <span class="x">· last ${m.windowMonths||12} months (since ${m.windowStart||'—'})</span>`;
+  }else{
+    el.className='livebar sample';
+    el.innerHTML=`<span class="dot"></span><b>Sample data</b> — showing hand-typed estimates.
+      Run <b>run_update.bat</b> to pull live counts from iboats.`;
+  }
+})();
+
+(function setTopKpi(){
+  if(!(LIVE && KW && KW.length)) return;
+  const top=KW[0];
+  document.getElementById('kpiTopKw').textContent=top.kw;
+  document.getElementById('kpiTopLbl').textContent=
+    `Most-mentioned keyword across scraped threads (${top.count} mentions)`;
+})();
+
+function catClass(c){return 'cat-'+c}
+function renderBars(filter){
+  const box=document.getElementById('bars');
+  const data=KW.filter(k=>filter==='all'||k.cat===filter);
+  box.innerHTML=data.map(k=>`
+    <div class="bar">
+      <div class="row"><span><span class="kw">${k.kw}</span><span class="cat ${catClass(k.cat)}">${k.cat}</span></span><span style="color:var(--muted)">${k.score}</span></div>
+      <div class="track"><div class="fill" style="width:0%" data-w="${k.score}"></div></div>
+    </div>`).join('');
+  requestAnimationFrame(()=>box.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'));
+}
+document.getElementById('filters').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  renderBars(e.target.dataset.cat);
+});
+renderBars('all');
+
+document.getElementById('phrases').innerHTML=PH.map(p=>`<div class="chip">${p.p}<small>${p.s}</small></div>`).join('');
+document.getElementById('pains').innerHTML=PAINS.map(x=>`<li><span class="t">${x.t}</span><br><span class="d">${x.d}</span></li>`).join('');
+document.getElementById('triggers').innerHTML=TRIGGERS.map(x=>`<li><span class="t">${x.t}</span><br><span class="d">${x.d}</span></li>`).join('');
+document.getElementById('brands').innerHTML=BRANDS.map(x=>`<tr><td><b>${x.b}</b></td><td>${x.t}</td><td><span class="pill p-${x.s}">${x.sl}</span></td><td>${x.say}</td></tr>`).join('');
+document.getElementById('angles').innerHTML=ANGLES.map(x=>`<div class="angle"><b>${x.h}</b><p>${x.p}</p></div>`).join('');
+</script>
+</body>
+</html>
